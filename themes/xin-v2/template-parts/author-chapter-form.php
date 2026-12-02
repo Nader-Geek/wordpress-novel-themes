@@ -14,12 +14,12 @@ $xv_id       = isset( $args['chapter'] ) ? (int) $args['chapter'] : 0;
 $xv_post     = $xv_id ? get_post( $xv_id ) : null;
 $xv_novel    = $xv_novel_id ? get_post( $xv_novel_id ) : null;
 
-if ( $xv_post && ! current_user_can( 'edit_post', $xv_id ) ) {
+if ( $xv_post && ( 'chapter' !== $xv_post->post_type || ! current_user_can( 'edit_post', $xv_id ) || (int) get_post_meta( $xv_id, '_xin_novel', true ) !== $xv_novel_id ) ) {
 	$xv_post = null;
 	$xv_id   = 0;
 }
 
-if ( ! $xv_novel ) {
+if ( ! $xv_novel || 'novel' !== $xv_novel->post_type || ! current_user_can( 'edit_post', $xv_novel_id ) ) {
 	?>
 	<p class="xv-notice is-error"><?php esc_html_e( 'Сначала выберите тайтл.', 'xin-v2' ); ?></p>
 	<?php
@@ -30,7 +30,7 @@ $xv_locked = $xv_id ? get_post_meta( $xv_id, '_xin_locked', true ) : '';
 $xv_unlock = $xv_id ? (int) get_post_meta( $xv_id, '_xin_unlock_at', true ) : 0;
 ?>
 
-<form class="xv-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+<form class="xv-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 	<input type="hidden" name="action" value="xv_save_chapter">
 	<input type="hidden" name="novel_id" value="<?php echo (int) $xv_novel_id; ?>">
 	<input type="hidden" name="chapter_id" value="<?php echo (int) $xv_id; ?>">
@@ -54,10 +54,14 @@ $xv_unlock = $xv_id ? (int) get_post_meta( $xv_id, '_xin_unlock_at', true ) : 0;
 				</div>
 			</div>
 
+			<?php if ( xv_is_comic( $xv_novel_id ) ) : ?>
+				<h3 class="xv-aside-title"><?php esc_html_e( 'Chapter images', 'xin-v2' ); ?></h3>
+				<?php xv_comic_pages_manager( $xv_id, 'author' ); ?>
+			<?php endif; ?>
 			<div class="xv-field">
-				<label class="xv-label" for="xv-content"><?php esc_html_e( 'Текст главы', 'xin-v2' ); ?></label>
+				<label class="xv-label" for="xv-content"><?php echo esc_html( xv_is_comic( $xv_novel_id ) ? __( 'Chapter notes (optional)', 'xin-v2' ) : __( 'Текст главы', 'xin-v2' ) ); ?></label>
 				<div class="xv-editor-toolbar"><button type="button" data-xv-editor-tab="edit" aria-pressed="true"><?php esc_html_e( 'Редактор', 'xin-v2' ); ?></button><button type="button" data-xv-editor-tab="preview" aria-pressed="false"><?php esc_html_e( 'Предпросмотр', 'xin-v2' ); ?></button><span><?php esc_html_e( 'Текст → глава', 'xin-v2' ); ?></span></div>
-				<textarea class="xv-textarea xv-editor" id="xv-content" name="content" rows="26" data-xv-count><?php echo esc_textarea( $xv_post ? $xv_post->post_content : '' ); ?></textarea>
+				<textarea class="xv-textarea xv-editor" id="xv-content" name="content" rows="<?php echo xv_is_comic( $xv_novel_id ) ? 4 : 26; ?>" data-xv-count><?php echo esc_textarea( $xv_post ? $xv_post->post_content : '' ); ?></textarea>
 				<div class="xv-editor-preview" data-xv-editor-preview hidden></div>
 				<p class="xv-help">
 					<span data-xv-count-out></span>

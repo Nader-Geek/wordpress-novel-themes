@@ -61,7 +61,7 @@ function xv_nav_items() {
 			'url'    => $novels,
 			'icon'   => 'compass',
 			'desc'   => __( 'Все тайтлы платформы', 'xin-v2' ),
-			'active' => is_post_type_archive( 'novel' ) || is_tax( array( 'genre', 'novel_tag', 'novel_status' ) ),
+			'active' => is_post_type_archive( 'novel' ) || is_tax( array( 'genre', 'novel_tag', 'novel_status', 'comic_type' ) ),
 		),
 		array(
 			'label'  => __( 'Обновления', 'xin-v2' ),
@@ -211,7 +211,7 @@ function xv_pre_get_posts( $query ) {
 	}
 
 	// Каталог: сортировка и фильтры приходят из строки запроса.
-	if ( $query->is_post_type_archive( 'novel' ) || $query->is_tax( array( 'genre', 'novel_tag', 'novel_status' ) ) ) {
+	if ( $query->is_post_type_archive( 'novel' ) || $query->is_tax( array( 'genre', 'novel_tag', 'novel_status', 'comic_type' ) ) ) {
 		$query->set( 'posts_per_page', max( 6, (int) xv_opt( 'catalog_per_page', 24 ) ) );
 		xv_apply_catalog_args( $query );
 
@@ -269,6 +269,9 @@ function xv_apply_catalog_args( $query ) {
 	}
 
 	$tax = array();
+	if ( ! empty( $_GET['comic_kind'] ) && ! $query->is_tax( 'comic_type' ) ) {
+		$tax[] = array( 'taxonomy' => 'comic_type', 'field' => 'slug', 'terms' => array_map( 'sanitize_title', (array) wp_unslash( $_GET['comic_kind'] ) ) );
+	}
 
 	if ( ! empty( $_GET['status'] ) ) {
 		$tax[] = array(

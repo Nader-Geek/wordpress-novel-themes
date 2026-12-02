@@ -1,7 +1,7 @@
 # English (US) translation for the XIN-Com project.
 msgid ""
 msgstr ""
-"Project-Id-Version: XIN-V2 2.0.0\n"
+"Project-Id-Version: XIN-V2 3.0.4-beta.1-comics.1\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -791,9 +791,6 @@ msgstr "No banners"
 msgid "Без роли"
 msgstr "No role"
 
-msgid "Библиотека переводов — читайте лучшее"
-msgstr "A library of translations — read the best of it"
-
 msgid "Браузер не умеет читать вслух"
 msgstr "This browser cannot read aloud"
 
@@ -1379,9 +1376,6 @@ msgstr "Most read"
 msgid "Свежие главы по всем тайтлам — в порядке выхода."
 msgstr "Fresh chapters across every title, in the order they came out."
 
-msgid "Сверху вниз (веб-тун)"
-msgstr "Top to bottom (webtoon)"
-
 msgid "Светлая / тёмная"
 msgstr "Light / dark"
 
@@ -1471,9 +1465,6 @@ msgstr "Saved."
 
 msgid "Спам"
 msgstr "Spam"
-
-msgid "Справа налево (манга)"
-msgstr "Right to left (manga)"
 
 msgid "Старые"
 msgstr "Oldest"
@@ -2071,3 +2062,198 @@ msgstr "Xuanhuan"
 
 msgid "Правила"
 msgstr "Rules"
+
+msgid "Add comic"
+msgstr "Add comic"
+
+msgid "Add image files"
+msgstr "Add image files"
+
+msgid "All comics"
+msgstr "All comics"
+
+msgid "Chapter images"
+msgstr "Chapter images"
+
+msgid "Chapter notes (optional)"
+msgstr "Chapter notes (optional)"
+
+msgid "Chapter pages in reading order"
+msgstr "Chapter pages in reading order"
+
+msgid "Close preview"
+msgstr "Close preview"
+
+msgid "Comic"
+msgstr "Comic"
+
+msgid "Comic settings"
+msgstr "Comic settings"
+
+msgid "Comic type"
+msgstr "Comic type"
+
+msgid "Comic types"
+msgstr "Comic types"
+
+msgid "Comics"
+msgstr "Comics"
+
+msgid "Comics catalog"
+msgstr "Comics catalog"
+
+msgid "Edit comic"
+msgstr "Edit comic"
+
+msgid "Enable JavaScript to reorder, preview, replace, or select media. File uploads are appended in the classic editor and studio."
+msgstr "Enable JavaScript to reorder, preview, replace, or select media. File uploads are appended in the classic editor and studio."
+
+msgid "Enable comic readers and discovery"
+msgstr "Enable comic readers and discovery"
+
+msgid "Existing text titles stay in the database and studio. Uncheck comic-only mode to use a mixed catalog."
+msgstr "Existing text titles stay in the database and studio. Uncheck comic-only mode to use a mixed catalog."
+
+msgid "Explore manga, manhwa, manhua, comics and webtoons. Filter by type, genre or status."
+msgstr "Explore manga, manhwa, manhua, comics and webtoons. Filter by type, genre or status."
+
+msgid "JPG, PNG, WebP or GIF. Up to %1$d files per form submission, %2$s each. For larger batches, use the media library above."
+msgstr "JPG, PNG, WebP or GIF. Up to %1$d files per form submission, %2$s each. For larger batches, use the media library above."
+
+msgid "Left to right (comic)"
+msgstr "Left to right (comic)"
+
+msgid "Manga"
+msgstr "Manga"
+
+msgid "Manga, manhwa and stories told in panels"
+msgstr "Manga, manhwa and stories told in panels"
+
+msgid "Manhua"
+msgstr "Manhua"
+
+msgid "Manhwa"
+msgstr "Manhwa"
+
+msgid "Media library / bulk upload"
+msgstr "Media library / bulk upload"
+
+msgid "Move down"
+msgstr "Move down"
+
+msgid "Move up"
+msgstr "Move up"
+
+msgid "New comic"
+msgstr "New comic"
+
+msgid "Next page"
+msgstr "Next page"
+
+msgid "No comics found"
+msgstr "No comics found"
+
+msgid "No pages yet. Add images to start this chapter."
+msgstr "No pages yet. Add images to start this chapter."
+
+msgid "Not uploaded yet"
+msgstr "Not uploaded yet"
+
+msgid "One of the selected images is unavailable or not editable by you. Existing pages were not changed."
+msgstr "One of the selected images is unavailable or not editable by you. Existing pages were not changed."
+
+msgid "Page"
+msgstr "Page"
+
+msgid "Page %1$s of %2$s"
+msgstr "Page %1$s of %2$s"
+
+msgid "Page changes were not saved. Existing pages are intact; successful uploads remain in the media library for retry."
+msgstr "Page changes were not saved. Existing pages are intact; successful uploads remain in the media library for retry."
+
+msgid "Page navigation"
+msgstr "Page navigation"
+
+msgid "Page preview"
+msgstr "Page preview"
+
+msgid "Page reading direction is independent of the interface language."
+msgstr "Page reading direction is independent of the interface language."
+
+msgid "Previous page"
+msgstr "Previous page"
+
+msgid "Remove all from chapter"
+msgstr "Remove all from chapter"
+
+msgid "Remove all pages from this chapter? Media files will not be deleted."
+msgstr "Remove all pages from this chapter? Media files will not be deleted."
+
+msgid "Remove from chapter"
+msgstr "Remove from chapter"
+
+msgid "Removing or replacing a page only detaches it from this chapter. The original stays in the media library."
+msgstr "Removing or replacing a page only detaches it from this chapter. The original stays in the media library."
+
+msgid "Replace image"
+msgstr "Replace image"
+
+msgid "Right to left (manga)"
+msgstr "Right to left (manga)"
+
+msgid "Search comics"
+msgstr "Search comics"
+
+msgid "Select chapter images"
+msgstr "Select chapter images"
+
+msgid "Show only comics in public discovery"
+msgstr "Show only comics in public discovery"
+
+msgid "Sort by filename"
+msgstr "Sort by filename"
+
+msgid "The page list is invalid or too long. Existing pages were not changed."
+msgstr "The page list is invalid or too long. Existing pages were not changed."
+
+msgid "The server did not receive all files. Use the media library for large batches. Existing pages were not changed."
+msgstr "The server did not receive all files. Use the media library for large batches. Existing pages were not changed."
+
+msgid "Top to bottom (webtoon)"
+msgstr "Top to bottom (webtoon)"
+
+msgid "Unsaved page changes. Save the chapter to apply."
+msgstr "Unsaved page changes. Save the chapter to apply."
+
+msgid "Upload failed: %s. Check file size and your upload permission."
+msgstr "Upload failed: %s. Check file size and your upload permission."
+
+msgid "Upload failed: %s. Only valid JPG, PNG, WebP and GIF images are accepted."
+msgstr "Upload failed: %s. Only valid JPG, PNG, WebP and GIF images are accepted."
+
+msgid "Upload files when saving (classic editor / studio)"
+msgstr "Upload files when saving (classic editor / studio)"
+
+msgid "Upload or select images, then drag to reorder. The arrows also work with a keyboard. Save the chapter to apply changes."
+msgstr "Upload or select images, then drag to reorder. The arrows also work with a keyboard. Save the chapter to apply changes."
+
+msgid "Use selected images"
+msgstr "Use selected images"
+
+msgid "View comic"
+msgstr "View comic"
+
+msgid "Webtoon"
+msgstr "Webtoon"
+
+msgid "Your browser cannot prepare these files. Please use the media library instead."
+msgstr "Your browser cannot prepare these files. Please use the media library instead."
+
+msgid "Image server"
+msgstr "Image server"
+
+msgid "Primary"
+msgstr "Primary"
+
+msgid "Switch servers if images do not load."
+msgstr "Switch servers if images do not load."

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param int      $minutes Сколько держать.
  */
 function xv_hub_cached( $key, $build, $minutes = 10 ) {
-	$name = 'xv_hub_' . $key;
+	$name = 'xv_hub_' . ( xv_requested_format() ?: 'all' ) . '_' . $key;
 	$hit  = get_transient( $name );
 
 	if ( false !== $hit ) {
@@ -67,7 +67,7 @@ add_action( 'comment_post', 'xv_hub_forget', 30 );
  */
 function xv_hub_trending( $limit = 8 ) {
 	return xv_hub_cached( 'trend_' . (int) $limit, function () use ( $limit ) {
-		$ids = get_posts( array(
+		$ids = get_posts( xv_apply_format_args( array(
 			'post_type'      => 'novel',
 			'post_status'    => 'publish',
 			'posts_per_page' => (int) $limit,
@@ -83,7 +83,7 @@ function xv_hub_trending( $limit = 8 ) {
 					'type'    => 'NUMERIC',
 				),
 			),
-		) );
+		) ) );
 
 		// Свежих обновлений может не быть вовсе — тогда показываем просто
 		// самое читаемое: пустой блок хуже неточного.
@@ -113,7 +113,7 @@ function xv_hub_talk( $limit = 6 ) {
 		foreach ( $comments as $comment ) {
 			$type = get_post_type( $comment->comment_post_ID );
 
-			if ( ! in_array( $type, array( 'novel', 'chapter', 'post' ), true ) ) {
+			if ( ! in_array( $type, array( 'novel', 'chapter', 'post' ), true ) || ! xv_discovery_allows_post( $comment->comment_post_ID ) ) {
 				continue;
 			}
 
@@ -180,7 +180,7 @@ function xv_hub_shelf_updates( $user_id = 0, $limit = 8 ) {
 		return array();
 	}
 
-	return get_posts( array(
+	return get_posts( xv_apply_format_args( array(
 		'post_type'      => 'chapter',
 		'post_status'    => 'publish',
 		'posts_per_page' => (int) $limit,
@@ -194,7 +194,7 @@ function xv_hub_shelf_updates( $user_id = 0, $limit = 8 ) {
 				'compare' => 'IN',
 			),
 		),
-	) );
+	) ) );
 }
 
 /**
@@ -202,14 +202,14 @@ function xv_hub_shelf_updates( $user_id = 0, $limit = 8 ) {
  */
 function xv_hub_pulse() {
 	return xv_hub_cached( 'pulse', function () {
-		$week = get_posts( array(
+		$week = get_posts( xv_apply_format_args( array(
 			'post_type'      => 'chapter',
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
 			'date_query'     => array( array( 'after' => '7 days ago' ) ),
-		) );
+		) ) );
 
 		$stats = xv_site_stats();
 

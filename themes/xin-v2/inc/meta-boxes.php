@@ -11,9 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function xv_add_meta_boxes() {
 	add_meta_box( 'xv-novel', __( 'Данные тайтла', 'xin-v2' ), 'xv_novel_box', 'novel', 'side', 'high' );
+	add_meta_box( 'xv-comic-pages', __( 'Chapter images', 'xin-v2' ), 'xv_comic_pages_box', 'chapter', 'normal', 'high' );
 	add_meta_box( 'xv-chapter', __( 'Данные главы', 'xin-v2' ), 'xv_chapter_box', 'chapter', 'side', 'high' );
 }
 add_action( 'add_meta_boxes', 'xv_add_meta_boxes' );
+
+function xv_comic_pages_box( $post ) {
+	xv_comic_pages_manager( $post->ID );
+}
 
 function xv_novel_box( $post ) {
 	wp_nonce_field( 'xv_save_meta', 'xv_meta_nonce' );
@@ -26,6 +31,7 @@ function xv_novel_box( $post ) {
 	);
 	?>
 	<div class="xv-meta">
+		<?php xv_comic_settings_fields( $post->ID ); ?>
 		<?php foreach ( $fields as $key => $field ) : ?>
 			<p>
 				<label for="<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $field[0] ); ?></strong></label>
@@ -117,6 +123,7 @@ function xv_chapter_box( $post ) {
 }
 
 function xv_save_meta( $post_id ) {
+	if ( ! in_array( get_post_type( $post_id ), array( 'novel', 'chapter' ), true ) || wp_is_post_revision( $post_id ) ) { return; }
 	if ( ! isset( $_POST['xv_meta_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['xv_meta_nonce'] ) ), 'xv_save_meta' ) ) {
 		return;
 	}
@@ -165,6 +172,8 @@ function xv_save_meta( $post_id ) {
 			delete_post_meta( $post_id, '_xin_unlock_at' );
 		}
 	}
+	if ( 'novel' === get_post_type( $post_id ) ) { xv_save_comic_settings_from_request( $post_id ); }
+	if ( 'chapter' === get_post_type( $post_id ) ) { xv_save_comic_pages_from_request( $post_id ); }
 }
 add_action( 'save_post', 'xv_save_meta' );
 

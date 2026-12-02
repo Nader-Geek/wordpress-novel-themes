@@ -24,6 +24,7 @@ while ( have_posts() ) :
 	$xv_open  = xv_chapter_unlocked( $xv_id );
 	$xv_lock  = xv_chapter_lock( $xv_id );
 	$xv_pages = $xv_open ? xv_comic_page_sources( $xv_id ) : array();
+	$xv_sources = $xv_open ? xv_comic_reader_sources( $xv_id, $xv_pages ) : array();
 	$xv_dir   = $xv_novel ? xv_comic_direction( $xv_novel->ID ) : 'vertical';
 	$xv_num   = xv_chapter_number( $xv_id );
 	?>
@@ -40,7 +41,7 @@ while ( have_posts() ) :
 		</a>
 	</div>
 
-	<div class="xv-comic" data-xv-comic data-xv-dir="<?php echo esc_attr( $xv_dir ); ?>">
+	<div class="xv-comic" data-xv-comic data-xv-title="<?php echo $xv_novel ? (int) $xv_novel->ID : 0; ?>" data-xv-chapter="<?php echo (int) $xv_id; ?>" data-xv-open="<?php echo $xv_open ? 1 : 0; ?>" data-xv-dir="<?php echo esc_attr( $xv_dir ); ?>">
 
 		<header class="xv-comic-head">
 			<div>
@@ -56,6 +57,14 @@ while ( have_posts() ) :
 			</div>
 
 			<div class="xv-comic-head-tools">
+				<?php if ( count( $xv_sources ) > 1 ) : ?>
+					<label class="xv-comic-server"><?php esc_html_e( 'Image server', 'xin-v2' ); ?>
+						<select class="xv-select" data-xv-comic-source title="<?php esc_attr_e( 'Switch servers if images do not load.', 'xin-v2' ); ?>">
+							<?php foreach ( $xv_sources as $xv_source ) : ?><option value="<?php echo esc_attr( $xv_source['id'] ); ?>"><?php echo esc_html( $xv_source['label'] ); ?></option><?php endforeach; ?>
+						</select>
+					</label>
+					<script type="application/json" data-xv-comic-sources><?php echo wp_json_encode( $xv_sources, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
+				<?php endif; ?>
 				<button type="button" class="xv-btn sm" data-xv-comic-dir title="<?php esc_attr_e( 'Направление чтения', 'xin-v2' ); ?>">
 					<?php xv_the_icon( 'align' ); ?><span data-xv-comic-dir-label><?php echo esc_html( xv_comic_directions()[ $xv_dir ] ); ?></span>
 				</button>
@@ -95,11 +104,16 @@ while ( have_posts() ) :
 
 		<?php else : ?>
 
-			<div class="xv-comic-pages" data-xv-comic-pages>
+			<nav class="xv-comic-page-controls" aria-label="<?php esc_attr_e( 'Page navigation', 'xin-v2' ); ?>">
+				<button type="button" class="xv-btn sm" data-xv-comic-page-prev><?php esc_html_e( 'Previous page', 'xin-v2' ); ?></button>
+				<span role="status" aria-live="polite" data-xv-comic-page-status data-template="<?php esc_attr_e( 'Page %1$s of %2$s', 'xin-v2' ); ?>"></span>
+				<button type="button" class="xv-btn sm" data-xv-comic-page-next><?php esc_html_e( 'Next page', 'xin-v2' ); ?></button>
+			</nav>
+			<div class="xv-comic-pages" data-xv-comic-pages tabindex="0" aria-label="<?php esc_attr_e( 'Chapter pages in reading order', 'xin-v2' ); ?>">
 				<?php foreach ( $xv_pages as $xv_i => $xv_page ) : ?>
 					<img
 						class="xv-comic-page"
-						src="<?php echo esc_url( $xv_page['small'] ); ?>"
+						src="<?php echo esc_url( $xv_page['src'] ); ?>"
 						width="<?php echo (int) $xv_page['width']; ?>"
 						height="<?php echo (int) $xv_page['height']; ?>"
 						alt="<?php echo esc_attr( $xv_page['alt'] ? $xv_page['alt'] : sprintf( __( 'Страница %d', 'xin-v2' ), $xv_i + 1 ) ); ?>"
@@ -120,6 +134,7 @@ while ( have_posts() ) :
 
 		<?php endif; ?>
 
+		<?php if ( $xv_open && trim( get_the_content() ) ) : ?><div class="xv-prose xv-comic-notes"><?php the_content(); ?></div><?php endif; ?>
 		<nav class="xv-chapter-nav" aria-label="<?php esc_attr_e( 'Соседние главы', 'xin-v2' ); ?>">
 			<?php if ( $xv_near['prev'] ) : ?>
 				<a data-xv-prev href="<?php echo esc_url( get_permalink( $xv_near['prev'] ) ); ?>">

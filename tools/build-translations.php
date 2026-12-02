@@ -69,11 +69,13 @@ if ( preg_match( "/define\(\s*'XIN_VERSION',\s*'([^']+)'/", file_get_contents( $
 }
 
 $plurals = array(
+	'ar' => 'nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);',
 	'en_US' => 'nplurals=2; plural=(n != 1);',
 	'pt_BR' => 'nplurals=2; plural=(n > 1);',
 );
 
 $names = array(
+	'ar' => 'Arabic',
 	'en_US' => 'English (US)',
 	'pt_BR' => 'Brazilian Portuguese',
 );
@@ -143,7 +145,7 @@ $write_po = static function ( $file, $name, $header, $map ) use ( $esc ) {
 		$po .= 'msgstr "' . $esc( $dst ) . "\"\n\n";
 	}
 
-	file_put_contents( $file, $po );
+	file_put_contents( $file, rtrim( $po ) . "\n" );
 };
 
 $write_mo = static function ( $file, $header, $map ) {
@@ -225,7 +227,9 @@ foreach ( $targets as $target ) {
 			echo '  ' . $locale . ' UNUSED (' . count( $unused ) . ")\n";
 		}
 
-		$header = 'Project-Id-Version: ' . $target['name'] . ' ' . $version . "\\n"
+		$target_version = $version;
+		if ( 'xin-v2' === $target['domain'] && preg_match( "/define\\(\\s*'XV_VERSION',\\s*'([^']+)'/", file_get_contents( $target['src'] . '/functions.php' ), $vm ) ) { $target_version = $vm[1]; }
+		$header = 'Project-Id-Version: ' . $target['name'] . ' ' . $target_version . "\\n"
 			. 'Language: ' . $locale . "\\n"
 			. "MIME-Version: 1.0\\n"
 			. "Content-Type: text/plain; charset=UTF-8\\n"

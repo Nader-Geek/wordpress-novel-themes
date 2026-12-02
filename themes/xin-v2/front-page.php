@@ -8,7 +8,7 @@ $xv_fresh = xv_get_novels( 'latest', 5 );
 $xv_rated = xv_get_novels( 'rating', 5 );
 $xv_updates = xv_get_latest_chapters( 12 );
 $xv_posts = get_posts( array( 'posts_per_page'=>4, 'ignore_sticky_posts'=>true ) );
-$xv_genres = get_terms( array( 'taxonomy'=>'genre', 'hide_empty'=>true, 'number'=>5, 'orderby'=>'count', 'order'=>'DESC' ) );
+$xv_genres = xv_discovery_terms( 'genre', 5 );
 $xv_archive = get_post_type_archive_link( 'novel' );
 $xv_history = is_user_logged_in() ? array_slice(xv_history(),0,5) : array();
 ?>
@@ -22,7 +22,7 @@ $xv_history = is_user_logged_in() ? array_slice(xv_history(),0,5) : array();
             <a class="xv-spotlight-cover" href="<?php echo esc_url(get_permalink($xv_novel)); ?>"><img src="<?php echo esc_url(xv_cover_url($xv_novel->ID,'xv-cover-lg')); ?>" alt="<?php echo esc_attr(get_the_title($xv_novel)); ?>" <?php echo !$xv_index?'fetchpriority="high"':'loading="lazy"'; ?>></a>
             <div class="xv-spotlight-copy"><h1><a href="<?php echo esc_url(get_permalink($xv_novel)); ?>"><?php echo esc_html(get_the_title($xv_novel)); ?></a></h1>
                 <?php if ($xv_rating['value']>0) : ?><div class="xv-world-rating"><b><?php echo esc_html(number_format_i18n($xv_rating['value'],1)); ?></b><?php echo xv_stars($xv_rating['value']); ?></div><?php endif; ?>
-                <p class="xv-spotlight-status"><?php echo esc_html($xv_status?$xv_status->name:__('Веб-новелла','xin-v2')); ?></p>
+                <p class="xv-spotlight-status"><?php echo esc_html($xv_status?$xv_status->name:(xv_is_comic($xv_novel->ID)?__('Comics','xin-v2'):__('Веб-новелла','xin-v2'))); ?></p>
                 <p class="xv-spotlight-synopsis"><?php echo esc_html(wp_trim_words(get_the_excerpt($xv_novel),37)); ?></p>
             </div>
         </article>
@@ -49,7 +49,7 @@ $xv_history = is_user_logged_in() ? array_slice(xv_history(),0,5) : array();
 <section class="xv-section xv-section-wide"><div class="xv-section-head"><h2><?php echo esc_html($xv_shelf[0]); ?></h2><a href="<?php echo esc_url(add_query_arg('sort',$xv_shelf[2],$xv_archive)); ?>"><?php esc_html_e('Смотреть все','xin-v2'); ?></a></div><div class="xv-card-row xv-home-cards"><?php foreach($xv_shelf[1] as $xv_novel) xv_novel_card($xv_novel->ID); ?></div></section>
 <?php endforeach; ?>
 <?php if ($xv_genres&&!is_wp_error($xv_genres)) : ?>
-<section class="xv-section xv-section-wide"><div class="xv-section-head"><div><h2><?php esc_html_e('Лучшие истории по жанрам','xin-v2'); ?></h2><p class="xv-world-section-sub"><?php esc_html_e('Найдите следующую историю в любимом жанре','xin-v2'); ?></p></div></div><div class="xv-world-genre-books"><?php foreach($xv_genres as $xv_genre) : $xv_books=get_posts(array('post_type'=>'novel','posts_per_page'=>1,'tax_query'=>array(array('taxonomy'=>'genre','field'=>'term_id','terms'=>$xv_genre->term_id)))); if(!$xv_books)continue; $xv_book=$xv_books[0]; ?><article><a class="xv-world-genre-label" href="<?php echo esc_url(get_term_link($xv_genre)); ?>"><?php echo esc_html($xv_genre->name); ?></a><?php xv_novel_card($xv_book->ID); ?><p><?php echo esc_html(wp_trim_words(get_the_excerpt($xv_book),28)); ?></p></article><?php endforeach; ?></div></section>
+<section class="xv-section xv-section-wide"><div class="xv-section-head"><div><h2><?php esc_html_e('Лучшие истории по жанрам','xin-v2'); ?></h2><p class="xv-world-section-sub"><?php esc_html_e('Найдите следующую историю в любимом жанре','xin-v2'); ?></p></div></div><div class="xv-world-genre-books"><?php foreach($xv_genres as $xv_genre) : $xv_books=get_posts(xv_apply_format_args(array('post_type'=>'novel','posts_per_page'=>1,'tax_query'=>array(array('taxonomy'=>'genre','field'=>'term_id','terms'=>$xv_genre->term_id))))); if(!$xv_books)continue; $xv_book=$xv_books[0]; ?><article><a class="xv-world-genre-label" href="<?php echo esc_url(get_term_link($xv_genre)); ?>"><?php echo esc_html($xv_genre->name); ?></a><?php xv_novel_card($xv_book->ID); ?><p><?php echo esc_html(wp_trim_words(get_the_excerpt($xv_book),28)); ?></p></article><?php endforeach; ?></div></section>
 <section class="xv-section xv-section-wide"><div class="xv-section-head"><h2><?php esc_html_e('Популярные жанры','xin-v2'); ?></h2></div><div class="xv-genre-grid"><?php foreach($xv_genres as $xv_genre) : ?><a class="xv-genre-cell" href="<?php echo esc_url(get_term_link($xv_genre)); ?>"><span class="xv-genre-name"><?php echo esc_html($xv_genre->name); ?></span><span class="xv-genre-count"><?php echo esc_html($xv_genre->count); ?></span></a><?php endforeach; ?></div></section>
 <?php endif; ?>
 <?php if($xv_updates) : ?><section class="xv-section xv-section-wide"><div class="xv-section-head"><h2><?php esc_html_e('Последние обновления','xin-v2'); ?></h2><a href="<?php echo esc_url(get_post_type_archive_link('chapter')); ?>"><?php esc_html_e('Смотреть все','xin-v2'); ?></a></div><div class="xv-upd-list"><?php foreach($xv_updates as $xv_chapter)xv_update_row($xv_chapter); ?></div></section><?php endif; ?>

@@ -1,0 +1,33 @@
+/* Comic-specific additions, after the unchanged XI Novels 3 design system. */
+.xv-comic-type-badge{display:inline-block;font:650 10px/1.5 var(--sans);padding:3px 7px;background:var(--accent-soft);color:var(--accent);border-radius:5px;width:fit-content;margin-block:3px}
+.xv-comic-types-nav{display:flex;gap:8px;flex-wrap:wrap;margin-block:20px}
+.xv-comic-types-nav a{padding:8px 14px;border:1px solid var(--border);border-radius:99px;font-size:13px}
+.xv-comic-types-nav a[aria-current],.xv-comic-types-nav a:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.xv-comic-settings label{display:block;font-weight:600;margin-block-end:6px}
+.xv-comic-page-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-block:12px;font-size:13px}
+.xv-comic[data-xv-dir="vertical"] .xv-comic-page-controls{display:none}
+/* Explicit direction prevents Arabic UI from reversing a manga a second time. */
+.xv-comic .xv-comic-pages{direction:ltr;isolation:isolate;max-width:100%;overscroll-behavior-inline:contain}
+.xv-comic[data-xv-dir="rtl"] .xv-comic-pages{direction:rtl;flex-direction:row}
+.xv-comic[data-xv-dir="ltr"] .xv-comic-pages{direction:ltr;flex-direction:row}
+.xv-comic[data-xv-dir="vertical"] .xv-comic-pages{flex-direction:column}
+.xv-comic[data-xv-dir="rtl"] .xv-comic-page,.xv-comic[data-xv-dir="ltr"] .xv-comic-page{flex:0 0 100%;width:100%;max-width:100%;height:calc(100dvh - 200px);max-height:none;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always}
+.xv-comic[data-xv-fit="wide"]{max-width:1440px}
+.xv-comic[data-xv-fit="full"]{max-width:none}
+.xv-comic .xv-comic-num{margin-right:0;margin-inline-end:8px}
+.xv-comic-notes{padding-block:24px;max-width:860px;margin-inline:auto}
+.xv-comic .xv-chapter-nav{direction:ltr}
+.xv-comic .xv-chapter-nav>a,.xv-comic .xv-chapter-nav>span{direction:inherit}
+html[dir="rtl"] .xv-comic .xv-chapter-nav :is(.dir,.name){direction:rtl;text-align:start}
+.xv-comic-head-tools{flex-wrap:wrap}
+.xv-comic-reading .xv-reader-mobile{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+@media(max-width:600px){.xv-comic-types-nav{gap:6px}.xv-comic-types-nav a{font-size:12px;padding:7px 11px}.xv-comic-page-controls{padding-inline:12px;font-size:11px}.xv-comic-title{font-size:21px}.xv-comic .xv-chapter-nav{margin-inline:12px}}
+
+/* Off-screen left:-9999px creates a 9999px canvas in an RTL document. */
+.xv-skip:not(:focus){position:absolute;left:auto;right:auto;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
+.xv-skip:focus{left:auto;inset-inline-start:12px;width:auto;height:auto;clip:auto;clip-path:none}
+
+.xv-comic-server{display:flex;align-items:center;gap:8px;font-size:12px}.xv-comic-server .xv-select{width:auto;max-width:180px}
+
+/* Comic templates have their own header, not the text reader’s fixed bars. */
+.xv-comic-reading{padding-block:0}

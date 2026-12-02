@@ -147,15 +147,16 @@ function xv_handle_novel_save() {
 	$data = array_merge( $data, xv_requested_schedule() );
 
 	if ( $id ) {
-		if ( ! current_user_can( 'edit_post', $id ) ) {
+		if ( 'novel' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) {
 			wp_die( esc_html__( 'Недостаточно прав.', 'xin-v2' ), 403 );
 		}
 
 		$data['ID'] = $id;
-		wp_update_post( $data );
+		$result = wp_update_post( $data, true );
+		if ( is_wp_error( $result ) || ! $result ) { xv_back( array( 'work' => $id ), 'save-failed' ); }
 	} else {
 		$data['post_author'] = get_current_user_id();
-		$id                  = wp_insert_post( $data );
+		$id                  = wp_insert_post( $data, true );
 
 		if ( is_wp_error( $id ) || ! $id ) {
 			xv_back( array(), 'save-failed' );
@@ -169,6 +170,8 @@ function xv_handle_novel_save() {
 			update_post_meta( $id, $key, sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) );
 		}
 	}
+
+	xv_save_comic_settings_from_request( $id );
 
 	// Команду правит только владелец тайтла и редакторы: иначе соавтор
 	// мог бы переписать состав и выставить остальных.
@@ -204,7 +207,7 @@ function xv_handle_chapter_save() {
 	$novel = isset( $_POST['novel_id'] ) ? (int) $_POST['novel_id'] : 0;
 	$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 
-	if ( ! $novel || ! current_user_can( 'edit_post', $novel ) ) {
+	if ( 'novel' !== get_post_type( $novel ) || ! current_user_can( 'edit_post', $novel ) ) {
 		wp_die( esc_html__( 'Недостаточно прав.', 'xin-v2' ), 403 );
 	}
 
@@ -221,15 +224,16 @@ function xv_handle_chapter_save() {
 	$data = array_merge( $data, xv_requested_schedule() );
 
 	if ( $id ) {
-		if ( ! current_user_can( 'edit_post', $id ) ) {
+		if ( 'chapter' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) || (int) get_post_meta( $id, '_xin_novel', true ) !== $novel ) {
 			wp_die( esc_html__( 'Недостаточно прав.', 'xin-v2' ), 403 );
 		}
 
 		$data['ID'] = $id;
-		wp_update_post( $data );
+		$result = wp_update_post( $data, true );
+		if ( is_wp_error( $result ) || ! $result ) { xv_back( array( 'work' => $novel, 'part' => $id ), 'save-failed' ); }
 	} else {
 		$data['post_author'] = get_current_user_id();
-		$id                  = wp_insert_post( $data );
+		$id                  = wp_insert_post( $data, true );
 
 		if ( is_wp_error( $id ) || ! $id ) {
 			xv_back( array( 'work' => $novel ), 'save-failed' );
@@ -264,7 +268,8 @@ function xv_handle_chapter_save() {
 		delete_post_meta( $id, '_xin_unlock_at' );
 	}
 
-	xv_back( array( 'work' => $novel ), '', 'saved' );
+	xv_save_comic_pages_from_request( $id );
+	xv_back( array( 'work' => $novel, 'view' => 'chapter', 'part' => $id ), '', 'saved' );
 }
 add_action( 'admin_post_xv_save_chapter', 'xv_handle_chapter_save' );
 
@@ -338,6 +343,7 @@ function xv_attach_cover( $post_id, $field ) {
  * Сообщения кабинета.
  */
 function xv_author_notice() {
+	xv_comic_pages_notices();
 	$errors = array(
 		'empty-title'  => __( 'Нужно название.', 'xin-v2' ),
 		'save-failed'  => __( 'Не удалось сохранить. Попробуйте ещё раз.', 'xin-v2' ),

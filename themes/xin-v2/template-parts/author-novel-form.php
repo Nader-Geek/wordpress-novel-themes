@@ -66,6 +66,10 @@ $xv_stat  = $xv_id ? xv_novel_status( $xv_id ) : null;
 
 		<aside class="xv-form-side">
 			<div class="xv-form-card">
+				<h3 class="xv-aside-title"><?php esc_html_e( 'Comic settings', 'xin-v2' ); ?></h3>
+				<?php xv_comic_settings_fields( $xv_id, 'author' ); ?>
+			</div>
+			<div class="xv-form-card">
 				<h3 class="xv-aside-title"><?php esc_html_e( 'Публикация', 'xin-v2' ); ?></h3>
 
 				<div class="xv-field">

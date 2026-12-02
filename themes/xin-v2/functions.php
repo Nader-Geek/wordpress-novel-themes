@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XV_VERSION', '3.0.4-beta.1' );
+define( 'XV_VERSION', '3.0.4-beta.1-comics.1' );
 
 /**
  * Настройка темы. Все опции живут в одном массиве, чтобы кастомайзер и
@@ -17,7 +17,7 @@ define( 'XV_VERSION', '3.0.4-beta.1' );
  */
 function xv_defaults() {
 	return array(
-		'tagline'        => __( 'Библиотека переводов — читайте лучшее', 'xin-v2' ),
+		'tagline'        => __( 'Manga, manhwa and stories told in panels', 'xin-v2' ),
 		'footer_note'    => '',
 		'discussions'    => true,
 		'reader_toolbar' => true,
@@ -28,9 +28,10 @@ function xv_defaults() {
 		'glossary'       => true,
 		// Кому открыта выгрузка книг: all, users, team, nobody.
 		'downloads'      => 'all',
-		// Раздел комиксов выключен по умолчанию: площадке с одним текстом
-		// лишний переключатель форматов в каталоге только мешает.
-		'comics'         => false,
+		// В этой сборке платформа работает как каталог комиксов. Внутренние
+		// типы записей остаются novel/chapter ради совместимости с XIN-Com.
+		'comics'         => true,
+		'comics_only'    => true,
 		'coin_label'     => '₽',
 		'hero_limit'     => 5,
 		'site_width'     => 1200,
@@ -45,11 +46,7 @@ function xv_defaults() {
 }
 
 function xv_opt( $key, $fallback = null ) {
-	static $opts = null;
-
-	if ( null === $opts ) {
-		$opts = wp_parse_args( (array) get_option( 'xv_settings', array() ), xv_defaults() );
-	}
+	$opts = wp_parse_args( (array) get_option( 'xv_settings', array() ), xv_defaults() );
 
 	if ( ! array_key_exists( $key, $opts ) ) {
 		return $fallback;
@@ -78,6 +75,9 @@ require_once get_theme_file_path( 'inc/push.php' );
 require_once get_theme_file_path( 'inc/banners.php' );
 require_once get_theme_file_path( 'inc/widgets.php' );
 require_once get_theme_file_path( 'inc/comics.php' );
+require_once get_theme_file_path( 'inc/comic-sources.php' );
+require_once get_theme_file_path( 'inc/comic-pages.php' );
+require_once get_theme_file_path( 'inc/comic-editor.php' );
 require_once get_theme_file_path( 'inc/auth.php' );
 require_once get_theme_file_path( 'inc/hub.php' );
 require_once get_theme_file_path( 'inc/manage.php' );
@@ -142,6 +142,10 @@ function xv_assets() {
 	if ( is_author() || is_page_template('template-author.php') ) {
 		wp_enqueue_style('xv-member',get_theme_file_uri('assets/css/profile.css'),array('xv-polish'),xv_asset_ver('assets/css/profile.css'));
 	}
+	wp_enqueue_style( 'xv-comics', get_theme_file_uri( 'assets/css/comics.css' ), array( 'xv-polish' ), xv_asset_ver( 'assets/css/comics.css' ) );
+	if ( 'ar' === xv_current_lang() ) {
+		wp_enqueue_style( 'xv-rtl', get_theme_file_uri( 'rtl.css' ), array( 'xv-comics' ), xv_asset_ver( 'rtl.css' ) );
+	}
 	wp_enqueue_script('xv-interface', get_theme_file_uri('assets/js/interface.js'), array('xv-theme'), xv_asset_ver('assets/js/interface.js'), true);
 
 	wp_enqueue_script( 'xv-theme', get_theme_file_uri( 'assets/js/theme.js' ), array(), xv_asset_ver( 'assets/js/theme.js' ), true );
@@ -179,7 +183,7 @@ function xv_assets() {
 	) );
 
 	if ( is_singular( 'chapter' ) && xv_chapter_is_comic( get_queried_object_id() ) ) {
-		wp_enqueue_script( 'xv-comic', get_theme_file_uri( 'assets/js/comic-reader.js' ), array(), xv_asset_ver( 'assets/js/comic-reader.js' ), true );
+		wp_enqueue_script( 'xv-comic', get_theme_file_uri( 'assets/js/comic-reader.js' ), array( 'xv-theme' ), xv_asset_ver( 'assets/js/comic-reader.js' ), true );
 	} elseif ( is_singular( 'chapter' ) ) {
 		wp_enqueue_script( 'xv-reader', get_theme_file_uri( 'assets/js/reader.js' ), array( 'xv-theme' ), xv_asset_ver( 'assets/js/reader.js' ), true );
 		wp_enqueue_script( 'xv-pia-reader', get_theme_file_uri( 'assets/js/pia-reader.js' ), array( 'xv-reader' ), xv_asset_ver( 'assets/js/pia-reader.js' ), true );

@@ -1,0 +1,37 @@
+/* Namespaced to coexist with both WordPress administration and the studio. */
+.xv-comic-pages-manager{--cp-border:var(--border,#c3c4c7);--cp-bg:var(--surface,#f6f7f7);--cp-ink:var(--text,#1d2327);color:var(--cp-ink);font-family:inherit;max-width:100%}
+.xv-comic-pages-manager [hidden]{display:none!important}
+.xv-comic-pages-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:16px}
+.xv-comic-pages-toolbar .button{white-space:normal;height:auto}
+.xv-comic-pages-total{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:13px}
+.xv-comic-pages-help,.xv-comic-pages-fallback p{font-size:13px;line-height:1.7;color:var(--text-muted,#50575e)}
+.xv-comic-pages-list{display:flex;flex-direction:column;gap:8px;list-style:none!important;margin:0!important;padding:0!important;max-height:660px;overflow:auto;overscroll-behavior:contain}
+.xv-comic-page-item{display:flex;align-items:center;gap:12px;border:1px solid var(--cp-border);background:var(--cp-bg);border-radius:10px;padding:10px;margin:0!important;min-width:0;cursor:grab}
+.xv-comic-page-item.is-dragging{opacity:.45;border-style:dashed}
+.xv-comic-page-number{font-size:13px;min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.xv-comic-page-thumb{display:block!important;width:54px!important;height:72px!important;object-fit:contain!important;background:#e9eaed;border-radius:4px}
+.xv-comic-page-name{flex:1;overflow-wrap:anywhere;min-width:50px;font-size:13px;text-align:start}
+.xv-comic-page-name small{color:var(--accent,#2271b1)}
+.xv-comic-page-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.xv-comic-page-btn{font:inherit;font-size:12px;cursor:pointer;padding:8px 10px;color:var(--cp-ink);border:1px solid var(--cp-border);border-radius:6px;background:var(--bg,#fff);min-width:34px;min-height:36px;line-height:1.2}
+.xv-comic-page-btn:hover{border-color:var(--accent,#2271b1)}
+.xv-comic-page-btn:focus-visible{outline:2px solid var(--accent,#2271b1);outline-offset:2px}
+.xv-comic-page-btn:disabled{opacity:.35;cursor:default}
+.xv-comic-page-btn.is-danger{color:#bf3030;font-size:22px;padding-block:2px}
+.xv-comic-page-image-button{padding:0;border:0;background:transparent;border-radius:4px}
+.xv-comic-pages-empty{padding:28px 12px;border:1px dashed var(--cp-border);text-align:center;border-radius:10px}
+.xv-comic-pages-status{font-size:13px;color:var(--accent,#2271b1);min-height:1.2em}
+.xv-comic-pages-fallback{margin-block:18px;padding:12px;border:1px solid var(--cp-border);border-radius:8px}
+.xv-comic-pages-fallback summary{cursor:pointer;font-size:13px}
+.xv-comic-pages-fallback label{display:block;margin-block-start:14px}
+.xv-comic-pages-fallback input{display:block;max-width:100%;margin-block-start:8px}
+.xv-comic-page-preview{background:var(--bg,#fff);color:var(--cp-ink);border:1px solid var(--cp-border);border-radius:12px;padding:16px;width:min(1000px,95vw);max-height:95vh;overflow:auto}
+.xv-comic-page-preview::backdrop{background:#000b}
+.xv-comic-page-preview>button{display:block;margin-block-end:12px;margin-inline-start:auto}
+.xv-comic-page-preview>img{display:block;max-width:100%;height:auto;margin:auto}
+.xv-comic-settings label{display:block;font-weight:600;margin-block-end:6px}
+.xv-comic-type-badge{display:inline-block;font:600 10px/1.5 var(--sans,sans-serif);letter-spacing:.03em;padding:3px 7px;background:var(--accent-soft,#edf3ff);color:var(--accent,#2271b1);border-radius:5px;width:fit-content;margin-block:2px}
+.xv-comic-types-nav{display:flex;gap:8px;flex-wrap:wrap;margin-block:18px}
+.xv-comic-types-nav a{padding:8px 14px;border:1px solid var(--border,#ddd);border-radius:99px;font-size:13px}
+.xv-comic-types-nav a[aria-current],.xv-comic-types-nav a:hover{background:var(--accent-soft,#edf3ff);color:var(--accent,#2271b1);border-color:var(--accent,#2271b1)}
+@media(max-width:600px){.xv-comic-page-item{gap:7px;padding:8px;flex-wrap:wrap}.xv-comic-page-actions{width:100%;justify-content:flex-end}.xv-comic-page-thumb{width:42px!important;height:56px!important}.xv-comic-pages-toolbar{align-items:stretch}.xv-comic-pages-total{width:100%;margin-inline-start:0}}

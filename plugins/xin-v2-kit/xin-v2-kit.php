@@ -3,7 +3,7 @@
  * Plugin Name:       XIN-V2 Kit — данные и починка
  * Plugin URI:        https://github.com/rurumiru/wordpress-novel-themes
  * Description:       Держит типы записей, таксономии и мета тайтлов и глав вне темы, следит за счётчиками и чинит расхождения: главы без тайтла, неверное число глав, пропавшие номера, отсутствующие страницы шаблонов и устаревшие правила ссылок.
- * Version:           2.0.0
+ * Version:           2.0.0-comics.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            XI Community
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XIN_V2_KIT', '2.0.0' );
+define( 'XIN_V2_KIT', '2.0.0-comics.1' );
 define( 'XVK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'XVK_URL', plugin_dir_url( __FILE__ ) );
 

@@ -51,6 +51,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 
 				<dl class="xv-novel-facts">
+					<?php if ( xv_comic_type_label( $xv_id ) ) : ?><div><dt><?php esc_html_e( 'Comic type', 'xin-v2' ); ?></dt><dd><?php echo esc_html( xv_comic_type_label( $xv_id ) ); ?></dd></div><?php endif; ?>
 					<div>
 						<dt><?php esc_html_e( 'Формат', 'xin-v2' ); ?></dt>
 						<dd><?php esc_html_e( 'Комикс', 'xin-v2' ); ?></dd>
@@ -117,7 +118,7 @@ while ( have_posts() ) :
 						?>
 						<a class="xv-comic-toc-row<?php echo $xv_state['locked'] ? ' is-locked' : ''; ?>" href="<?php echo esc_url( get_permalink( $xv_chapter ) ); ?>">
 							<span class="xv-comic-toc-thumb">
-								<?php if ( $xv_cover ) : ?>
+								<?php if ( $xv_cover && xv_chapter_unlocked( $xv_chapter->ID ) ) : ?>
 									<?php echo wp_get_attachment_image( $xv_cover[0], 'thumbnail', false, array( 'loading' => 'lazy', 'alt' => '' ) ); ?>
 								<?php endif; ?>
 							</span>

@@ -526,7 +526,7 @@ function xv_get_novels( $type = 'latest', $limit = 12 ) {
 			$args['order']   = 'DESC';
 	}
 
-	$posts = get_posts( $args );
+	$posts = get_posts( xv_apply_format_args( $args ) );
 
 	// «Избранное» на пустой базе не должно оставлять дыру на главной.
 	if ( 'featured' === $type && empty( $posts ) ) {
@@ -537,18 +537,19 @@ function xv_get_novels( $type = 'latest', $limit = 12 ) {
 }
 
 function xv_get_latest_chapters( $limit = 12 ) {
-	return get_posts( array(
+	return get_posts( xv_apply_format_args( array(
 		'post_type'      => 'chapter',
 		'post_status'    => 'publish',
 		'posts_per_page' => (int) $limit,
 		'orderby'        => 'date',
 		'order'          => 'DESC',
 		'no_found_rows'  => true,
-	) );
+	) ) );
 }
 
 function xv_site_stats() {
-	$cached = get_transient( 'xv_site_stats' );
+	$stats_key = xv_comics_only() ? 'xv_site_stats_comic' : 'xv_site_stats';
+	$cached = get_transient( $stats_key );
 
 	if ( is_array( $cached ) ) {
 		return $cached;
@@ -556,16 +557,16 @@ function xv_site_stats() {
 
 	$novels   = wp_count_posts( 'novel' );
 	$chapters = wp_count_posts( 'chapter' );
-	$genres   = wp_count_terms( array( 'taxonomy' => 'genre', 'hide_empty' => true ) );
+	$genres   = xv_comics_only() ? count( xv_discovery_terms( 'genre', 0, 'comic' ) ) : wp_count_terms( array( 'taxonomy' => 'genre', 'hide_empty' => true ) );
 
 	$stats = array(
-		'novels'   => (int) $novels->publish,
-		'chapters' => (int) $chapters->publish,
+		'novels'   => xv_comics_only() ? xv_comic_public_count( 'novel' ) : (int) $novels->publish,
+		'chapters' => xv_comics_only() ? xv_comic_public_count( 'chapter' ) : (int) $chapters->publish,
 		'genres'   => is_wp_error( $genres ) ? 0 : (int) $genres,
 		'readers'  => (int) count_users()['total_users'],
 	);
 
-	set_transient( 'xv_site_stats', $stats, 10 * MINUTE_IN_SECONDS );
+	set_transient( $stats_key, $stats, 10 * MINUTE_IN_SECONDS );
 
 	return $stats;
 }
@@ -651,6 +652,7 @@ function xv_novel_card( $novel_id, $args = array() ) {
 		</span>
 		<span class="xv-novel-card-body">
 			<span class="xv-novel-card-title"><?php echo esc_html( get_the_title( $novel_id ) ); ?></span>
+			<?php if ( xv_is_comic( $novel_id ) && xv_comic_type_label( $novel_id ) ) : ?><span class="xv-comic-type-badge"><?php echo esc_html( xv_comic_type_label( $novel_id ) ); ?></span><?php endif; ?>
 			<span class="xv-novel-card-author"><?php echo esc_html( xv_novel_author( $novel_id ) ); ?></span>
 			<?php if ( $args['meta'] && $meta ) : ?>
 				<span class="xv-novel-card-meta"><?php foreach ( $meta as $xv_meta_index => $xv_meta_value ) : ?><span class="xv-card-stat<?php echo 0 === $xv_meta_index && $rating['value'] > 0 ? ' xv-card-stat-rating' : ''; ?>"><?php echo esc_html( $xv_meta_value ); ?></span><?php endforeach; ?></span>

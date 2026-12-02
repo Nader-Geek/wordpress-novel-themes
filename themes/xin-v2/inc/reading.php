@@ -179,6 +179,7 @@ function xv_similar_novels( $novel_id, $limit = 6 ) {
 		);
 	}
 
+	$args = xv_apply_format_args( $args, xv_is_comic( $novel_id ) ? 'comic' : 'novel' );
 	$args['offset'] = xv_random_offset( $args, (int) $limit );
 	$posts          = get_posts( $args );
 
@@ -238,8 +239,11 @@ function xv_register_rest() {
 			$chapter = (int) $request->get_param( 'chapter' );
 			$novel   = (int) get_post_meta( $chapter, '_xin_novel', true );
 
-			if ( ! $novel ) {
+			if ( ! $novel || 'chapter' !== get_post_type( $chapter ) || 'novel' !== get_post_type( $novel ) ) {
 				return new WP_Error( 'xv_no_novel', __( 'У главы нет тайтла.', 'xin-v2' ), array( 'status' => 400 ) );
+			}
+			if ( 'publish' !== get_post_status( $chapter ) || 'publish' !== get_post_status( $novel ) || ! xv_chapter_unlocked( $chapter ) ) {
+				return new WP_Error( 'xv_chapter_closed', __( 'Глава пока закрыта.', 'xin-v2' ), array( 'status' => 403 ) );
 			}
 
 			xv_set_progress( $novel, $chapter );

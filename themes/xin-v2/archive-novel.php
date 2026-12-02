@@ -18,10 +18,11 @@ $xv_is_tax   = is_tax();
 $xv_term     = $xv_is_tax ? get_queried_object() : null;
 $xv_base     = $xv_is_tax ? get_term_link( $xv_term ) : get_post_type_archive_link( 'novel' );
 $xv_sort     = isset( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : 'new';
-$xv_statuses = get_terms( array( 'taxonomy' => 'novel_status', 'hide_empty' => true ) );
-$xv_genres   = get_terms( array( 'taxonomy' => 'genre', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC', 'number' => 16 ) );
-$xv_tags     = get_terms( array( 'taxonomy' => 'novel_tag', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC', 'number' => 14 ) );
+$xv_statuses = xv_discovery_terms( 'novel_status' );
+$xv_genres   = xv_discovery_terms( 'genre', 16 );
+$xv_tags     = xv_discovery_terms( 'novel_tag', 14 );
 $xv_picked   = array(
+	'comic_kind' => isset( $_GET['comic_kind'] ) ? array_map( 'sanitize_title', (array) wp_unslash( $_GET['comic_kind'] ) ) : array(),
 	'status' => isset( $_GET['status'] ) ? array_map( 'sanitize_title', (array) wp_unslash( $_GET['status'] ) ) : array(),
 	'genre'  => isset( $_GET['genre'] ) ? array_map( 'sanitize_title', (array) wp_unslash( $_GET['genre'] ) ) : array(),
 	'tag'    => isset( $_GET['tag'] ) ? array_map( 'sanitize_title', (array) wp_unslash( $_GET['tag'] ) ) : array(),
@@ -31,13 +32,14 @@ $xv_stats = xv_site_stats();
 
 <div class="xv-section xv-section-wide xv-kakao-catalog">
 	<?php get_template_part("template-parts/discovery"); ?><header class="xv-page-head">
-		<h1 class="xv-page-title"><?php echo esc_html( $xv_term ? $xv_term->name : __( 'Каталог', 'xin-v2' ) ); ?></h1>
+		<h1 class="xv-page-title"><?php echo esc_html( $xv_term ? $xv_term->name : ( xv_comics_only() ? __( 'Comics catalog', 'xin-v2' ) : __( 'Каталог', 'xin-v2' ) ) ); ?></h1>
 		<p class="xv-page-lede">
 			<?php
 			if ( $xv_term && $xv_term->description ) {
 				echo esc_html( $xv_term->description );
 			} else {
-				esc_html_e( 'Все тайтлы платформы. Отфильтруйте по жанру, статусу или тегу — и найдите следующую историю.', 'xin-v2' );
+				if ( xv_comics_only() ) { esc_html_e( 'Explore manga, manhwa, manhua, comics and webtoons. Filter by type, genre or status.', 'xin-v2' ); }
+				else { esc_html_e( 'Все тайтлы платформы. Отфильтруйте по жанру, статусу или тегу — и найдите следующую историю.', 'xin-v2' ); }
 			}
 			?>
 		</p>
@@ -53,6 +55,14 @@ $xv_stats = xv_site_stats();
 		</p>
 	</header>
 
+	<?php if ( xv_comics_on() ) : ?>
+	<nav class="xv-comic-types-nav" aria-label="<?php esc_attr_e( 'Comic types', 'xin-v2' ); ?>">
+		<a href="<?php echo esc_url( xv_format_url( 'comic' ) ); ?>"<?php if ( ! is_tax( 'comic_type' ) && ! $xv_picked['comic_kind'] ) { echo ' aria-current="page"'; } ?>><?php esc_html_e( 'All comics', 'xin-v2' ); ?></a>
+		<?php foreach ( xv_comic_type_options() as $key => $label ) : ?>
+		<a href="<?php echo esc_url( add_query_arg( array( 'comic_kind' => array( $key ) ), xv_format_url( 'comic' ) ) ); ?>"<?php if ( is_tax( 'comic_type', $key ) || in_array( $key, $xv_picked['comic_kind'], true ) ) { echo ' aria-current="page"'; } ?>><?php echo esc_html( $label ); ?></a>
+		<?php endforeach; ?>
+	</nav>
+	<?php endif; ?>
 	<nav class="xv-catalog-genres" aria-label="<?php esc_attr_e('Жанры', 'xin-v2'); ?>"><a href="<?php echo esc_url(get_post_type_archive_link("novel")); ?>" class="<?php echo !$xv_is_tax && !$xv_picked["genre"] ? "active" : ""; ?>"><?php esc_html_e('Все', 'xin-v2'); ?></a><?php if($xv_genres && !is_wp_error($xv_genres)) foreach($xv_genres as $genre) : ?><a href="<?php echo esc_url(get_term_link($genre)); ?>" class="<?php echo $xv_term && $xv_term->term_id===$genre->term_id ? "active" : ""; ?>"><?php echo esc_html($genre->name); ?></a><?php endforeach; ?></nav><div class="xv-catalog">
 		<?php xv_banner_block( 'catalog', 1 ); ?>
 		<details class="xv-catalog-filter-panel"<?php if(!empty($_GET["q"])||!empty($_GET["year"])||array_filter($xv_picked))echo " open"; ?>><summary><?php xv_the_icon("settings"); esc_html_e('Фильтры и поиск', 'xin-v2'); ?></summary><form class="xv-filters" method="get" action="<?php echo esc_url( $xv_base ); ?>">
@@ -61,6 +71,21 @@ $xv_stats = xv_site_stats();
 				<input class="xv-input" type="search" name="q" value="<?php echo esc_attr( isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '' ); ?>" placeholder="<?php esc_attr_e( 'Название или автор…', 'xin-v2' ); ?>" aria-label="<?php esc_attr_e( 'Поиск по каталогу', 'xin-v2' ); ?>">
 			</div>
 
+			<?php if ( xv_comics_on() ) : ?>
+			<div class="xv-filter-group">
+				<?php if ( xv_comics_only() ) : ?><input type="hidden" name="format" value="<?php echo esc_attr( xv_requested_format() ); ?>"><?php endif; ?>
+				<?php if ( ! xv_comics_only() ) : ?>
+				<label class="xv-filter-title" for="xv-catalog-format"><?php esc_html_e( 'Формат', 'xin-v2' ); ?></label>
+				<select id="xv-catalog-format" class="xv-select" name="format"><option value=""><?php esc_html_e( 'Все', 'xin-v2' ); ?></option><?php foreach ( xv_formats() as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( xv_requested_format(), $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
+				<?php endif; ?>
+				<?php if ( ! is_tax( 'comic_type' ) ) : ?>
+				<h2 class="xv-filter-title"><?php esc_html_e( 'Comic type', 'xin-v2' ); ?></h2>
+				<div class="xv-filter-list"><?php foreach ( xv_comic_type_options() as $key => $label ) : ?>
+					<label class="xv-filter-item"><input class="xv-checkbox" type="checkbox" name="comic_kind[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $xv_picked['comic_kind'], true ) ); ?>><span><?php echo esc_html( $label ); ?></span></label>
+				<?php endforeach; ?></div>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
 			<?php if ( $xv_statuses && ! is_wp_error( $xv_statuses ) ) : ?>
 				<div class="xv-filter-group">
 					<h2 class="xv-filter-title"><?php esc_html_e( 'Статус', 'xin-v2' ); ?></h2>

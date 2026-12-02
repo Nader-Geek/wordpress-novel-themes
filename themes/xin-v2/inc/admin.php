@@ -51,14 +51,14 @@ function xv_admin_metrics() {
 		$views += xv_get_views( $novel->ID );
 	}
 
-	$week = get_posts( array(
+	$week = get_posts( xv_apply_format_args( array(
 		'post_type'      => 'chapter',
 		'post_status'    => 'publish',
 		'posts_per_page' => -1,
 		'fields'         => 'ids',
 		'no_found_rows'  => true,
 		'date_query'     => array( array( 'after' => '7 days ago' ) ),
-	) );
+	) ) );
 
 	$drafts = wp_count_posts( 'chapter' );
 
@@ -187,6 +187,9 @@ function xv_settings_page() {
 		xv_set_opt( 'hero_limit', isset( $_POST['hero_limit'] ) ? max( 1, min( 10, (int) $_POST['hero_limit'] ) ) : 5 );
 		xv_set_opt( 'site_width', isset( $_POST['site_width'] ) ? max( 0, min( 2000, (int) $_POST['site_width'] ) ) : 1200 );
 		xv_set_opt( 'catalog_per_page', isset( $_POST['catalog_per_page'] ) ? max( 6, min( 96, (int) $_POST['catalog_per_page'] ) ) : 24 );
+		xv_set_opt( 'comics', ! empty( $_POST['comics'] ) );
+		xv_set_opt( 'comics_only', ! empty( $_POST['comics_only'] ) );
+		xv_comics_forget_discovery();
 		xv_set_opt( 'discussions', ! empty( $_POST['discussions'] ) );
 		xv_set_opt( 'reader_toolbar', ! empty( $_POST['reader_toolbar'] ) );
 
@@ -202,6 +205,11 @@ function xv_settings_page() {
 			<?php wp_nonce_field( 'xv_settings', 'xv_settings_nonce' ); ?>
 
 			<table class="form-table" role="presentation">
+				<tr><th scope="row"><?php esc_html_e( 'Comics', 'xin-v2' ); ?></th><td>
+					<label><input type="checkbox" name="comics" value="1" <?php checked( xv_opt( 'comics' ) ); ?>> <?php esc_html_e( 'Enable comic readers and discovery', 'xin-v2' ); ?></label><br>
+					<label><input type="checkbox" name="comics_only" value="1" <?php checked( xv_opt( 'comics_only' ) ); ?>> <?php esc_html_e( 'Show only comics in public discovery', 'xin-v2' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Existing text titles stay in the database and studio. Uncheck comic-only mode to use a mixed catalog.', 'xin-v2' ); ?></p>
+				</td></tr>
 				<tr>
 					<th scope="row"><label for="tagline"><?php esc_html_e( 'Подзаголовок', 'xin-v2' ); ?></label></th>
 					<td>

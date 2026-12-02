@@ -5,8 +5,8 @@ get_header();
 $member=get_queried_object(); $id=$member instanceof WP_User ? (int)$member->ID : 0;
 if(!$id) { get_footer(); return; }
 $own=is_user_logged_in() && get_current_user_id()===$id;
-$authored=get_posts(['post_type'=>'novel','post_status'=>'publish','author'=>$id,'posts_per_page'=>-1,'fields'=>'ids']);
-$team=get_posts(['post_type'=>'novel','post_status'=>'publish','posts_per_page'=>-1,'fields'=>'ids','meta_query'=>[['key'=>'_xin_team','value'=>'i:'.$id.';','compare'=>'LIKE']]]);
+$authored=get_posts(xv_apply_format_args(['post_type'=>'novel','post_status'=>'publish','author'=>$id,'posts_per_page'=>-1,'fields'=>'ids']));
+$team=get_posts(xv_apply_format_args(['post_type'=>'novel','post_status'=>'publish','posts_per_page'=>-1,'fields'=>'ids','meta_query'=>[['key'=>'_xin_team','value'=>'i:'.$id.';','compare'=>'LIKE']]]));
 $team=array_filter($team,function($book)use($id){return xv_in_team($book,$id);});
 $ids=array_values(array_unique(array_merge($authored,$team)));
 $works=new WP_Query(['post_type'=>'novel','post_status'=>'publish','post__in'=>$ids ?: [0],'posts_per_page'=>12,'paged'=>max(1,(int)get_query_var('paged')),'orderby'=>'modified','order'=>'DESC']);

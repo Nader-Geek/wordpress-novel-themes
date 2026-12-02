@@ -46,8 +46,11 @@ add_filter('nav_menu_item_title',function($title){return is_admin() ? $title : x
 add_filter('document_title_parts',function($parts){if(!is_admin() && isset($parts['title'])) $parts['title']=xv_ui_label($parts['title']);return $parts;});
 add_filter('the_title',function($title,$id){return !is_admin() && get_post_type($id)==='page' ? xv_ui_label($title) : $title;},20,2);
 function xv_localize_ui_term($term) {
-    if(is_admin() || !($term instanceof WP_Term) || !in_array($term->taxonomy,['genre','novel_status'],true)) return $term;
-    $translated=clone $term; $translated->name=xv_ui_label($term->name); return $translated;
+    if(is_admin() || !($term instanceof WP_Term) || !in_array($term->taxonomy,['genre','novel_status','comic_type'],true)) return $term;
+    $translated=clone $term; $translated->name=xv_ui_label($term->name);
+    if ('comic_type' === $term->taxonomy && function_exists('xv_comic_type_defaults')) { $translated->name=xv_comic_type_defaults()[$term->slug] ?? $term->name; }
+    if ('novel_status' === $term->taxonomy) { $statuses=['ongoing'=>__('Выходит','xin-v2'),'completed'=>__('Завершён','xin-v2'),'hiatus'=>__('Заморожен','xin-v2'),'announced'=>__('Анонс','xin-v2')]; $translated->name=$statuses[$term->slug] ?? $translated->name; }
+    return $translated;
 }
 add_filter('get_term','xv_localize_ui_term');
 add_filter('get_terms',function($terms){return is_array($terms)?array_map('xv_localize_ui_term',$terms):$terms;});
@@ -58,6 +61,7 @@ add_filter('get_the_terms',function($terms){return is_array($terms)?array_map('x
  */
 function xv_languages() {
 	$langs = array(
+		'ar' => array( 'label' => 'ع', 'locale' => 'ar', 'name' => 'العربية' ),
 		'ru' => array( 'label' => 'RU', 'locale' => 'ru_RU', 'name' => 'Русский' ),
 		'en' => array( 'label' => 'EN', 'locale' => 'en_US', 'name' => 'English' ),
 		'pt' => array( 'label' => 'PT', 'locale' => 'pt_BR', 'name' => 'Português (BR)' ),
@@ -93,7 +97,8 @@ function xv_current_lang() {
 	}
 
 	// Иначе — язык самого сайта.
-	$site = (string) get_option( 'WPLANG', 'ru_RU' );
+	$site = (string) get_option( 'WPLANG', 'en_US' );
+	$site = '' === $site ? 'en_US' : $site;
 
 	foreach ( $langs as $key => $item ) {
 		if ( 0 === strpos( $site, substr( $item['locale'], 0, 2 ) ) ) {
@@ -101,7 +106,7 @@ function xv_current_lang() {
 		}
 	}
 
-	return $lang = 'ru';
+	return $lang = 'en';
 }
 
 function xv_lang_cookie() {
@@ -162,3 +167,16 @@ function xv_lang_switcher() {
 
 	echo '</div>';
 }
+
+/** Interface direction is not the comic's reading direction. */
+add_filter( 'language_attributes', static function ( $attrs ) {
+    if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) { return $attrs; }
+    $dir = 'ar' === xv_current_lang() ? 'rtl' : 'ltr';
+    $attrs = preg_replace( '/\bdir="[^"]*"/', '', $attrs );
+    return trim( $attrs ) . ' dir="' . $dir . '"';
+} );
+add_filter( 'body_class', static function ( $classes ) {
+    $classes = array_values( array_diff( $classes, array( 'rtl' ) ) );
+    if ( 'ar' === xv_current_lang() ) { $classes[] = 'rtl'; }
+    return $classes;
+}, 40 );

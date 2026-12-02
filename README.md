@@ -1,3 +1,13 @@
+# XI Comics Library — custom comic build
+
+**3.0.4-beta.1-comics.1**, based on the XI Novels 3 beta below. Manga/manhwa/manhua/comics/webtoon classification, chapter-image management and Arabic/RTL support; the original `novel`/`chapter` + `_xin_*` model is preserved.
+
+**[دليل التركيب العربي](docs/COMICS.ar.md)** · [Developer notes](docs/COMICS.md) · [QA and limits](docs/COMICS-QA.md) · [Custom changelog](CHANGELOG-COMICS.md)
+
+Fork handoff: [`Nader-Geek/wordpress-novel-themes`](https://github.com/Nader-Geek/wordpress-novel-themes), branch `feature/xin-v2-manga-comics`. This customization does not deploy a live site or merge changes directly into `main`. Back up the database/uploads and test on staging before replacing a beta-derived theme.
+
+---
+
 # XI Novels 3 — beta
 
 <picture>

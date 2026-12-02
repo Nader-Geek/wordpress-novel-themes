@@ -88,6 +88,12 @@ function xvk_register_post_types() {
 }
 
 function xvk_register_taxonomies() {
+	register_taxonomy( 'comic_type', array( 'novel' ), array(
+		'labels' => array( 'name' => __( 'Comic types', 'xin-v2-kit' ), 'singular_name' => __( 'Comic type', 'xin-v2-kit' ) ),
+		'hierarchical' => true, 'public' => true, 'show_in_rest' => true,
+		'show_admin_column' => true, 'meta_box_cb' => false,
+		'rewrite' => array( 'slug' => 'comic-type', 'with_front' => false ),
+	) );
 	register_taxonomy( 'genre', array( 'novel' ), array(
 		'labels'            => array(
 			'name'          => __( 'Жанры', 'xin-v2-kit' ),
@@ -135,6 +141,8 @@ add_action( 'init', 'xvk_register_content' );
  */
 function xvk_novel_meta() {
 	return array(
+		'_xin_format'          => 'string',
+		'_xin_direction'       => 'string',
 		'_xin_author_name'     => 'string',
 		'_xin_translator'      => 'string',
 		'_xin_year'            => 'string',
@@ -155,6 +163,7 @@ function xvk_novel_meta() {
 
 function xvk_chapter_meta() {
 	return array(
+		'_xin_pages'     => 'array',
 		'_xin_novel'     => 'integer',
 		'_xin_number'    => 'number',
 		'_xin_locked'    => 'integer',

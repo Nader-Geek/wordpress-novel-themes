@@ -1,0 +1,29 @@
+/* Arabic interface. Comic image order is controlled separately in comics.css. */
+html[dir="rtl"]{--sans:Tahoma,Arial,'Segoe UI',sans-serif;--display:var(--sans);--serif:var(--sans);--mono:Tahoma,Arial,sans-serif}
+html[dir="rtl"] body{direction:rtl;line-height:1.8;text-align:start}
+html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6,.xv-intro-label,.xv-leaderboard-eyebrow,.xv-curation-eyebrow,.xv-site-drawer-label){letter-spacing:normal!important}
+html[dir="rtl"] :is(input,textarea,select){text-align:start}
+html[dir="rtl"] input:is([type="email"],[type="url"],[type="number"],[type="datetime-local"]){direction:ltr;text-align:start}
+html[dir="rtl"] .xv-brand{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .xv-brand-wordmark{direction:ltr;unicode-bidi:isolate;font-family:'Manrope',system-ui,sans-serif!important;letter-spacing:-1px}
+html[dir="rtl"] .xv-header-actions{margin-left:0;margin-inline-start:auto}
+html[dir="rtl"] .xv-header-popover{left:auto;right:-12px;text-align:start}
+html[dir="rtl"] .xv-header-account .xv-header-popover{left:0;right:auto}
+html[dir="rtl"] .xv-site-drawer{left:auto;right:0;border-right:0;border-inline-end:1px solid var(--border);box-shadow:-10px 0 40px #0003}
+html[dir="rtl"] .xv-studio-sidebar{border-right:0;border-inline-end:1px solid var(--border)}
+html[dir="rtl"] .xv-cmt-time{margin-left:0;margin-inline-start:auto}
+html[dir="rtl"] .xv-cmt-children{margin-left:0;margin-inline-start:28px;padding-left:0;padding-inline-start:18px;border-left:0;border-inline-start:2px solid var(--border)}
+html[dir="rtl"] .xv-cmt.is-team{border-left:1px solid var(--border);border-inline-start:3px solid var(--accent);padding-inline:20px 22px}
+html[dir="rtl"] .xv-filter-count{margin-left:0;margin-inline-start:auto}
+html[dir="rtl"] .xv-upd-list .xv-upd-time{text-align:end}
+html[dir="rtl"] .xv-upd-list .xv-upd-lock{margin-right:0;margin-inline-end:3px}
+html[dir="rtl"] .xv-podium-number{right:auto;inset-inline-end:15px}
+html[dir="rtl"] .xv-leaderboard-rating{text-align:start}
+html[dir="rtl"] .xv-search-overlay-form{direction:rtl}
+html[dir="rtl"] :is(.xv-section-head .more,.xv-footer-col,.xv-novel-facts,.xv-comic-toc-body,.xv-novel-card-body){text-align:start}
+html[dir="rtl"] .xv-comic-toc-num{margin-right:0;margin-inline-end:6px}
+html[dir="rtl"] .xv-comic-page-number{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .xv-prose{line-height:1.95}
+html[dir="rtl"] .xv-toc-title{letter-spacing:normal}
+html[dir="rtl"] .xv-reader-mobile .xv-icon-btn:first-child svg{transform:scaleX(-1)}
+@media(max-width:600px){html[dir="rtl"] .xv-cmt-children{margin-inline-start:12px;padding-inline-start:10px}html[dir="rtl"] .xv-cmt-time{margin-inline-start:0}html[dir="rtl"] .xv-header-links>a{font-size:11px}html[dir="rtl"] .xv-header-main{gap:8px}}

@@ -35,6 +35,8 @@ const XNI_S3_OPTION = 'xni_s3';
 /** Предел размера одного файла: всё уходит через память. */
 const XNI_S3_MAX_BYTES = 33554432; // 32 МБ.
 
+require_once __DIR__ . '/storage-comics.php';
+
 /**
  * Настройки хранилища.
  *
@@ -421,13 +423,13 @@ function xni_s3_mirrors() {
 function xni_s3_page_sources( $sources, $chapter_id ) {
 	$mirrors = xni_s3_mirrors();
 
-	if ( ! $mirrors || ! function_exists( 'xin_comic_pages' ) ) {
+	if ( ! $mirrors ) {
 		return $sources;
 	}
 
 	$keys = array();
 
-	foreach ( xin_comic_pages( $chapter_id ) as $page_id ) {
+	foreach ( xni_s3_chapter_pages( $chapter_id ) as $page_id ) {
 		$key = get_post_meta( $page_id, '_xni_s3_key', true );
 
 		if ( ! $key ) {
@@ -576,7 +578,7 @@ function xni_s3_offload_chapter( $chapter_id ) {
  * @return void
  */
 function xni_s3_on_pages_saved( $meta_id, $post_id, $meta_key ) {
-	if ( '_xin_pages' !== $meta_key || ! xni_s3_enabled() ) {
+	if ( '_xin_pages' !== $meta_key || 'chapter' !== get_post_type( $post_id ) || ! xni_s3_enabled() ) {
 		return;
 	}
 

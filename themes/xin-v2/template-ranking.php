@@ -12,7 +12,7 @@ $query=['post_type'=>'novel','post_status'=>'publish','posts_per_page'=>50,'no_f
 if($by==='updated') { $query['meta_key']='_xin_last_chapter_at'; $query['orderby']=['meta_value_num'=>'DESC','ID'=>'DESC']; }
 else { $query['meta_key']=$by==='rating'?'_xin_rating':'_xin_views'; $query['orderby']=['meta_value_num'=>'DESC','ID'=>'DESC']; }
 if($genre) $query['tax_query']=[['taxonomy'=>'genre','field'=>'term_id','terms'=>$genre]];
-$books=get_posts($query); $genres=get_terms(['taxonomy'=>'genre','hide_empty'=>true]); $base=get_permalink();
+$books=get_posts(xv_apply_format_args($query)); $genres=get_terms(['taxonomy'=>'genre','hide_empty'=>true]); $base=get_permalink();
 ?>
 <div class="xv-leaderboard">
 <header class="xv-leaderboard-head"><span class="xv-leaderboard-eyebrow"><?php esc_html_e('ВЫБОР ЧИТАТЕЛЕЙ','xin-v2'); ?></span><h1><?php esc_html_e('Рейтинг','xin-v2'); ?></h1><p><?php esc_html_e('Истории, которые читают и рекомендуют. Найдите свою следующую книгу.','xin-v2'); ?></p></header>

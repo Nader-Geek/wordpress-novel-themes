@@ -21,6 +21,30 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return void
  */
+/** Build saved options without ever copying wp-config credentials into the DB. */
+function xni_s3_settings_from_post( $input ) {
+	$old = xni_s3_settings();
+	$input = is_array( $input ) ? $input : array();
+	$text = static function ( $key, $default = '' ) use ( $input ) {
+		return isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? sanitize_text_field( wp_unslash( $input[ $key ] ) ) : $default;
+	};
+	$secret = trim( $text( 'secret' ) );
+	return array(
+		'enabled' => empty( $input['enabled'] ) ? 0 : 1,
+		'endpoint' => esc_url_raw( trim( $text( 'endpoint' ) ) ),
+		'region' => $text( 'region', 'us-east-1' ),
+		'bucket' => $text( 'bucket' ),
+		'key' => defined( 'XNI_S3_KEY' ) ? '' : $text( 'key' ),
+		'secret' => defined( 'XNI_S3_SECRET' ) ? '' : ( '' === $secret ? $old['secret'] : $secret ),
+		'prefix' => trim( $text( 'prefix', 'comics' ), '/ ' ),
+		'base_url' => esc_url_raw( trim( $text( 'base_url' ) ) ),
+		'path_style' => empty( $input['path_style'] ) ? 0 : 1,
+		'keep_local' => empty( $input['keep_local'] ) ? 0 : 1,
+		'public_acl' => empty( $input['public_acl'] ) ? 0 : 1,
+		'mirrors' => isset( $input['mirrors'] ) && is_string( $input['mirrors'] ) ? sanitize_textarea_field( wp_unslash( $input['mirrors'] ) ) : '',
+	);
+}
+
 function xni_s3_save_post() {
 	if ( ! xni_can() ) {
 		wp_die( esc_html__( 'Недостаточно прав.', 'xi-novel-import' ) );
@@ -28,23 +52,7 @@ function xni_s3_save_post() {
 
 	check_admin_referer( 'xni_s3' );
 
-	$old    = xni_s3_settings();
-	$secret = isset( $_POST['secret'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['secret'] ) ) ) : '';
-
-	$settings = array(
-		'enabled'    => empty( $_POST['enabled'] ) ? 0 : 1,
-		'endpoint'   => isset( $_POST['endpoint'] ) ? esc_url_raw( trim( wp_unslash( $_POST['endpoint'] ) ) ) : '',
-		'region'     => isset( $_POST['region'] ) ? sanitize_text_field( wp_unslash( $_POST['region'] ) ) : 'us-east-1',
-		'bucket'     => isset( $_POST['bucket'] ) ? sanitize_text_field( wp_unslash( $_POST['bucket'] ) ) : '',
-		'key'        => isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '',
-		'secret'     => '' === $secret ? $old['secret'] : $secret,
-		'prefix'     => isset( $_POST['prefix'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['prefix'] ) ), '/ ' ) : 'comics',
-		'base_url'   => isset( $_POST['base_url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['base_url'] ) ) ) : '',
-		'path_style' => empty( $_POST['path_style'] ) ? 0 : 1,
-		'keep_local' => empty( $_POST['keep_local'] ) ? 0 : 1,
-		'public_acl' => empty( $_POST['public_acl'] ) ? 0 : 1,
-		'mirrors'    => isset( $_POST['mirrors'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mirrors'] ) ) : '',
-	);
+	$settings = xni_s3_settings_from_post( $_POST );
 
 	update_option( XNI_S3_OPTION, $settings );
 
@@ -100,32 +108,11 @@ function xni_s3_ajax_sync() {
 		wp_send_json_error( array( 'message' => __( 'Выгрузка выключена: включите её и сохраните настройки.', 'xi-novel-import' ) ) );
 	}
 
-	$chapters = get_posts( array(
-		'post_type'      => 'chapter',
-		'posts_per_page' => 40,
-		'fields'         => 'ids',
-		'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-			array(
-				'key'   => '_xin_format',
-				'value' => 'comic',
-			),
-		),
-	) );
-
-	$done   = 0;
-	$failed = 0;
-	$errors = array();
-
-	foreach ( $chapters as $chapter_id ) {
-		$report  = xni_s3_offload_chapter( (int) $chapter_id );
-		$done   += $report['ok'];
-		$failed += $report['failed'];
-		$errors  = array_merge( $errors, $report['errors'] );
-
-		if ( $done >= 20 ) {
-			break;
-		}
-	}
+	$key = 'xni_s3_sync_' . get_current_user_id();
+	$report = xni_s3_sync_batch( get_transient( $key ) ?: array() );
+	if ( $report['more'] ) { set_transient( $key, $report['cursor'], HOUR_IN_SECONDS ); }
+	else { delete_transient( $key ); }
+	$done = $report['ok']; $failed = $report['failed']; $errors = $report['errors'];
 
 	wp_send_json_success( array(
 		'message' => sprintf(
@@ -135,6 +122,7 @@ function xni_s3_ajax_sync() {
 			$failed
 		),
 		'errors'  => array_slice( array_values( array_unique( $errors ) ), 0, 5 ),
+		'more'    => $report['more'],
 	) );
 }
 add_action( 'wp_ajax_xni_s3_sync', 'xni_s3_ajax_sync' );
@@ -148,9 +136,7 @@ function xni_s3_stats() {
 	global $wpdb;
 
 	$chapters = (int) $wpdb->get_var(
-		"SELECT COUNT(*) FROM {$wpdb->postmeta} pm
-		 INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-		 WHERE pm.meta_key = '_xin_format' AND pm.meta_value = 'comic' AND p.post_type = 'chapter'"
+		"SELECT COUNT(*) FROM {$wpdb->posts} p WHERE " . xni_s3_comic_chapter_where()
 	);
 
 	$uploaded = (int) $wpdb->get_var(

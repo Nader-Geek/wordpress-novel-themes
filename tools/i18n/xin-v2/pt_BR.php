@@ -434,4 +434,5 @@ $own = array(
 );
 
 $reference = require __DIR__ . '/support/reference-ui.php';
-return array_merge( $shared, $own, $reference['pt_BR'] );
+$comics = require __DIR__ . '/support/comics-ui.php';
+return array_merge( $shared, $own, $reference['pt_BR'], $comics );

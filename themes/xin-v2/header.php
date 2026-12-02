@@ -18,7 +18,7 @@ $xv_studio=xv_author_url();
 <header class="xv-site-header" data-xv-nav>
  <div class="xv-header-main">
   <button type="button" class="xv-header-icon xv-header-menu" data-xv-drawer-open aria-label="<?php esc_attr_e('Меню','xin-v2'); ?>" aria-expanded="false" aria-controls="xv-site-drawer"><?php xv_the_icon('menu'); ?></button>
-  <a class="xv-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="XI Novels — <?php esc_attr_e('Главная','xin-v2'); ?>"><?php xv_site_logo(); ?></a>
+  <a class="xv-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr( xv_comics_only() ? 'XI Comics' : 'XI Novels' ); ?> — <?php esc_attr_e('Главная','xin-v2'); ?>"><?php xv_site_logo(); ?></a>
   <form class="xv-header-search" role="search" action="<?php echo esc_url(home_url('/')); ?>" method="get">
    <?php xv_the_icon('search'); ?><input type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="<?php esc_attr_e('Найти историю, автора…','xin-v2'); ?>" aria-label="<?php esc_attr_e('Поиск','xin-v2'); ?>" data-xv-search-input><input type="hidden" name="post_type" value="novel"><kbd>/</kbd>
   </form>
